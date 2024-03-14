@@ -16,7 +16,7 @@ The man scrutinizes your appearance before offering a comment.
 
 Note that **large** conditional blocks like this should probably be managed using branch nodes. Allowing you to execute entirely different sequences of nodes.
 
-##### Parser Structure
+### Parser Structure
 
 By default, Nylon Core contains the following files relating to the parser:
 
