@@ -1,3 +1,5 @@
+# This page is out of date and currently being updated.
+
 Note: While the parser is complete in its functionality. The exact naming of its components and how you use them is subject to change. Its all just a little awkward right now.
 
 The Parser is how Nylon analyses your text and modifies it using Nylon Syntax. This document describes its basic functioning, and how you can extend it to add your own syntax.
