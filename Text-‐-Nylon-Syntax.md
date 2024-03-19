@@ -1,37 +1,60 @@
-Nylon Syntax is a way for you to dynamically alter the text in your game based on the characters participating in a scene and the surrounding game state.
+The NylonParser is a text processor that takes in the raw text you defined in a NylonNode, typically a Text node, and executes any NylonSyntax found within it to replace it with the corresponding true text.
 
-You might use Nylon Syntax to randomly select from a number of worlds, insert character names and descriptors, read scene variables, and more.
+For example you may use it to insert the name of your character name.
+`"Hello {player|name}!"`
 
-The Nylon Text Parser can be extended to suit your need. Either with custom patterns, or by adding new functionality to the existing nylon syntax.
+Nested patterns are supported.
+`{if|scene_id|flag_id|"Yes I've seen {char_a|name}."|"No I don't know them."}`
 
-**Here's a a sampling of some simple use cases for Nylon Syntax:**
+A detailed explanation of each NylonParserFeature is found within the example scenes provided as part of Nylon and the example project.
+
+It is recommended that large branching is left to their respective NylonNodes.
+
+The Parser is configured in NylonConfig, where you can define the start { end } and separator | characters. You can also replace the parser entirely, and add/remove NylonParserFeatures from it.
+
+The default list of features is:
+flag, int, str, if, rng, char
+
+The char feature also implements several aliases:
+player, char_a, char_b
+
+### Adding Features
+
+Parser features extend NylonParserFeature and are registered inside your NylonConfig. The parser steps through each feature in order and recursively processes your file. If the output of a feature is itself another valid instance of NylonSyntax, then this too will be executed.
+
+To add a new feature, define a new class extending NylonParserFeature like so, and define the two required virtual functions:
+
+
+```GDScript
+class_name NylonParserFeatureRng
+extends NylonParserFeature
+
+
+func _set_prefix() -> void:
+	prefix = "rng"
+
+
+func _parse(_scene: NylonScene, args: Array[String]) -> String:
+	if args.is_empty():
+		return "(Error: rng wants > 1 args, got none)"
+	
+	return args.pick_random()
 
 ```
-Hello my name is {player|name}!
-Today is {rng|sunny|cold|overcast|hot}!
-The chest is {if|chest_scene|chest_opened|already open|closed}.
-```
 
-**Which creates:**
+Above you can see the implementation of the rng feature, which returns a random element from the provided list.
 
-```
-Hello my name is Ramina!
-Today is hot!
-The chest is already open.
-```
+`{rng|a|b|c...}`
 
-Nylon Syntax is read only. This means that while it can access and see the properties of your scenes, characters, and game, it can not alter them. To do that I encourage the use of specialized Nylon Nodes.
+To define your own functionality:
 
-The reason for this is to keep it simple. Writers shouldn't need to program, and text should stay as readable as possible.
+* Set a unique class name
+* Set the prefix in `_set_prefix()`
+* Return a string in `_parse()`
+* Add your feature script to your NylonConfig
 
-`You see {char_a|name}, {char_a|heshe} is wearing a {char_a|armor}.`
+The parse function receives all arguments provided after the prefix. `{rng|<a|b|c...>}` And must return a valid string.
 
-You see Ramina, she is wearing a leather coat.
+NylonParserFeature instances are owned by the parser and not added to Godots SceneTree, this means they will only have access to autoloads and loaded resoures.
 
-The default Nylon Syntax is currently somewhat verbose. But you could easily add aliases for common operations.
-
-`You see {ca|name}, {ca|heshe} is wearing a {a|armor}.`
-
----
-
-Detailed Example uses of the built in Nylon Syntax are documented in the Example Scenes provided as part of Nylon-Core or the Nylon Example project.
+Of course, you may use NylonParserFeature as a wrapper to call functions elsewhere within your project, thanks to Godots first class callables.
